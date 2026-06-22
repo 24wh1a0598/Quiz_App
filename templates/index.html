@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Quiz Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">Q</div>
+        <span>AI Quiz Generator</span>
+      </div>
+      <div class="step-indicator" id="stepIndicator">Step 1 of 3</div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ── Screen 1: Upload & Parse ── -->
+    <div id="screen-upload" class="screen active">
+      <div class="screen-intro">
+        <h1>Turn slides into a quiz<span class="intro-accent">.</span></h1>
+        <p>Upload any PowerPoint and get an AI-generated quiz in under a minute.</p>
+      </div>
+
+      <div class="card">
+        <div class="drop-zone" id="dropZone">
+          <div id="dropContent">
+            <div class="drop-icon-wrap">
+              <div class="drop-icon-bg"></div>
+              <span class="drop-icon">📄</span>
+            </div>
+            <p class="drop-title">Drag &amp; drop your .pptx here</p>
+            <p class="drop-sub">or click to browse &nbsp;·&nbsp; .pptx only &nbsp;·&nbsp; max 25 MB</p>
+          </div>
+          <input type="file" id="fileInput" accept=".pptx" hidden />
+        </div>
+
+        <div id="uploadError" class="error-state hidden"></div>
+
+        <div id="fileSuccess" class="file-success hidden">
+          <div class="file-info">
+            <div class="success-check">✓</div>
+            <div class="file-info-text">
+              <p class="file-name" id="fileNameText">file.pptx</p>
+              <p class="file-meta" id="fileMetaText">Parsed successfully</p>
+            </div>
+            <span class="ready-badge">✓ Ready</span>
+          </div>
+          <p class="file-preview-hint">Content extracted — click Continue to set up your quiz.</p>
+        </div>
+
+        <div class="upload-footer">
+          <button id="continueBtn" class="btn btn-primary" disabled>Continue →</button>
+        </div>
+      </div>
+
+      <!-- Feature highlights -->
+      <div class="feature-grid">
+        <div class="feature-card feat-teal">
+          <div class="feat-icon">🎯</div>
+          <div class="feat-body">
+            <p class="feat-title">3 Question Types</p>
+            <p class="feat-sub">MCQ, True/False &amp; Fill-in-the-Blank mixed intelligently</p>
+          </div>
+        </div>
+        <div class="feature-card feat-gold">
+          <div class="feat-icon">💡</div>
+          <div class="feat-body">
+            <p class="feat-title">Hint System</p>
+            <p class="feat-sub">3 lifeline hints per quiz to eliminate a wrong answer</p>
+          </div>
+        </div>
+        <div class="feature-card feat-indigo">
+          <div class="feat-icon">📊</div>
+          <div class="feat-body">
+            <p class="feat-title">Smart Analytics</p>
+            <p class="feat-sub">Per-type breakdown, topics to review &amp; personalised advice</p>
+          </div>
+        </div>
+        <div class="feature-card feat-rose">
+          <div class="feat-icon">⚡</div>
+          <div class="feat-body">
+            <p class="feat-title">Difficulty Levels</p>
+            <p class="feat-sub">Simple recall to complex analysis — you choose the challenge</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Screen 2: Configure Quiz ── -->
+    <div id="screen-configure" class="screen">
+      <div class="screen-intro">
+        <h1>Configure your quiz<span class="intro-accent">.</span></h1>
+        <p>Tune the question count and challenge level to match your study goal.</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Source file</label>
+          <div class="source-file-display" id="sourceFileDisplay">—</div>
+        </div>
+
+        <div class="form-group">
+          <div class="slider-header">
+            <label class="form-label" style="margin:0">Number of questions</label>
+            <span class="slider-value" id="questionCount">10</span>
+          </div>
+          <input type="range" id="questionSlider" min="5" max="30" value="10" />
+          <div class="slider-labels">
+            <span>5 questions</span>
+            <span>30 questions</span>
+          </div>
+        </div>
+
+        <!-- Question type preview -->
+        <div id="typePreview" class="type-preview"></div>
+
+        <div class="form-group">
+          <label class="form-label">Difficulty level</label>
+          <div class="difficulty-cards">
+            <button class="diff-card" data-diff="Simple">
+              <span class="diff-card-icon">🌱</span>
+              <span class="diff-card-title">Simple</span>
+              <span class="diff-card-sub">Direct recall</span>
+            </button>
+            <button class="diff-card active" data-diff="Medium">
+              <span class="diff-card-icon">🔥</span>
+              <span class="diff-card-title">Medium</span>
+              <span class="diff-card-sub">Comprehension</span>
+            </button>
+            <button class="diff-card" data-diff="Complex">
+              <span class="diff-card-icon">🧠</span>
+              <span class="diff-card-title">Complex</span>
+              <span class="diff-card-sub">Analysis</span>
+            </button>
+          </div>
+          <p class="diff-description" id="diffDescription">
+            Medium → balanced recall and scenario questions across all slides
+          </p>
+        </div>
+
+        <div id="generateError" class="error-state hidden"></div>
+
+        <div id="loadingState" class="loading-state hidden">
+          <div class="spinner"></div>
+          <p>AI is generating your quiz — this may take up to a minute…</p>
+          <div class="loading-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <button id="generateBtn" class="btn btn-primary btn-full">⚡ Generate Quiz</button>
+      </div>
+    </div>
+
+    <!-- ── Screen 3: Take the Quiz ── -->
+    <div id="screen-quiz" class="screen">
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="timer-badge" id="timerBadge">⏱ 00:00</div>
+      </div>
+
+      <div class="card">
+        <p class="question-label" id="questionLabel">QUESTION 1</p>
+        <h2 class="question-text" id="questionText"></h2>
+
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="hint-row" id="hintRow">
+          <button id="hintBtn" class="btn-hint">
+            <span class="hint-icon">💡</span>
+            <span id="hintBtnText">Use Hint — eliminate a wrong answer</span>
+          </button>
+          <span class="hint-remaining" id="hintRemaining">3 hints left</span>
+        </div>
+
+        <div class="quiz-nav">
+          <button id="prevBtn" class="btn btn-outline" disabled>← Previous</button>
+          <button id="nextBtn" class="btn btn-primary">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Screen 4: Results & Feedback ── -->
+    <div id="screen-results" class="screen">
+      <div class="screen-intro">
+        <h1>Quiz complete<span class="intro-accent">!</span></h1>
+        <p>Here's your full performance breakdown with AI feedback on every wrong answer.</p>
+      </div>
+      <div class="card">
+        <div class="score-section">
+          <div class="score-circle-wrapper">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+              <circle id="scoreCircleFill" cx="50" cy="50" r="45" fill="none"
+                stroke="#22c55e" stroke-width="8"
+                stroke-dasharray="282.74" stroke-dashoffset="282.74"
+                stroke-linecap="round"
+                style="transform:rotate(-90deg);transform-origin:50% 50%;"/>
+            </svg>
+            <div class="score-circle-text">
+              <span class="score-num" id="scoreNum">0/0</span>
+              <span class="score-pct" id="scorePct">0%</span>
+            </div>
+          </div>
+
+          <div class="score-detail">
+            <h2 class="score-message" id="scoreMessage">Quiz complete!</h2>
+            <p class="score-subtitle" id="scoreSubtitle">—</p>
+            <div class="score-badges">
+              <span class="badge badge-correct" id="correctBadge">✓ 0 correct</span>
+              <span class="badge badge-wrong"   id="wrongBadge">✗ 0 wrong</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="scoreTimeBlock" class="score-time-block"></div>
+
+        <div id="overallAnalysis" class="hidden"></div>
+
+        <h3 class="feedback-title">Review &amp; AI Feedback</h3>
+        <div id="feedbackList"></div>
+
+        <div class="results-actions">
+          <button id="retakeBtn"   class="btn btn-primary">↺ Retake Quiz</button>
+          <button id="uploadNewBtn" class="btn btn-outline">↑ Upload New PPT</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
